@@ -282,12 +282,7 @@ export function AboutSection() {
         </motion.div>
       </div>
 
-      <div
-        className="relative"
-        style={{
-          scrollSnapType: "y mandatory",
-        }}
-      >
+      <div className="relative">
         {/* Scroll snap sections - each card gets its own full viewport section */}
         {principles.map((principle, index) => (
           <div
@@ -296,10 +291,6 @@ export function AboutSection() {
               scrollSectionRefs.current[index] = el
             }}
             className="min-h-screen flex items-center justify-center px-6 md:px-12"
-            style={{
-              scrollSnapAlign: "start",
-              scrollSnapStop: "always",
-            }}
           >
             <div className="w-full max-w-[1800px]">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">

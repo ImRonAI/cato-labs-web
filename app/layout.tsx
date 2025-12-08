@@ -18,7 +18,7 @@ const _geist = V0_Font_Geist({
 })
 const _geistMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800"],
 })
 const _sourceSerif_4 = V0_Font_Source_Serif_4({
   subsets: ["latin"],
@@ -27,7 +27,11 @@ const _sourceSerif_4 = V0_Font_Source_Serif_4({
 
 const _inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const _playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" })
-const _jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
+const _jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  weight: ["400", "500", "600", "700", "800"],
+})
 
 export const metadata: Metadata = {
   title: "Cato Labs | Boutique AI Research & Consultancy",

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   title: "Cato Labs | Boutique AI Research & Consultancy",
   description:
     "A premier boutique AI research laboratory and consultancy. We architect intelligent systems that redefine what's possible.",
-  generator: "v0.app",
+  generator: "Next.js",
   icons: {
     icon: [
       {

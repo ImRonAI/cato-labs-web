@@ -520,6 +520,147 @@ function ProductNode({
   )
 }
 
+function MobileProductCard({
+  product,
+  index,
+  isExpanded,
+  onToggle,
+}: {
+  product: (typeof products)[0]
+  index: number
+  isExpanded: boolean
+  onToggle: (id: number | null) => void
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      className="relative"
+    >
+      <div
+        onClick={() => onToggle(isExpanded ? null : product.id)}
+        className="relative overflow-hidden rounded-2xl cursor-pointer active:scale-[0.98] transition-transform duration-200"
+        style={{
+          background: "rgba(8, 8, 12, 0.95)",
+          backdropFilter: "blur(20px)",
+          border: `1px solid ${isExpanded ? product.accentColor + "50" : "rgba(255,255,255,0.06)"}`,
+          boxShadow: isExpanded
+            ? `0 20px 60px -15px ${product.accentColor}25, 0 0 30px ${product.accentColor}10`
+            : "0 10px 40px -15px rgba(0,0,0,0.5)",
+        }}
+      >
+        {/* Accent glow */}
+        <div
+          className="absolute top-0 left-0 right-0 h-px"
+          style={{
+            background: `linear-gradient(90deg, transparent, ${product.accentColor}60, transparent)`,
+            opacity: isExpanded ? 1 : 0.3,
+            transition: "opacity 0.3s ease",
+          }}
+        />
+
+        {/* Card content */}
+        <div className="p-5">
+          {/* Header row */}
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {/* Icon */}
+              <div className="relative">
+                <div
+                  className="absolute inset-0 blur-md"
+                  style={{ backgroundColor: product.accentColor, opacity: 0.4 }}
+                />
+                <span className="relative text-2xl block" style={{ color: product.accentColor }}>
+                  {product.icon}
+                </span>
+              </div>
+
+              {/* Title & Category */}
+              <div>
+                <h3 className="font-serif text-lg text-foreground leading-tight">{product.title}</h3>
+                <span className="text-[10px] tracking-[0.2em] uppercase" style={{ color: product.accentColor + "99" }}>
+                  {product.category}
+                </span>
+              </div>
+            </div>
+
+            {/* Expand indicator */}
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300"
+              style={{
+                backgroundColor: isExpanded ? product.accentColor + "15" : "rgba(255,255,255,0.03)",
+                transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+              }}
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke={isExpanded ? product.accentColor : "rgba(255,255,255,0.4)"}
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Expandable content */}
+          <div
+            className="overflow-hidden transition-all duration-500 ease-out"
+            style={{
+              maxHeight: isExpanded ? 300 : 0,
+              opacity: isExpanded ? 1 : 0,
+            }}
+          >
+            <div className="pt-4 mt-4 border-t border-foreground/5">
+              <p className="text-foreground/50 text-sm leading-relaxed">{product.description}</p>
+
+              {/* Capabilities */}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {product.capabilities.map((cap) => (
+                  <span
+                    key={cap}
+                    className="text-[10px] tracking-wider uppercase px-3 py-1.5 rounded-full"
+                    style={{
+                      color: product.accentColor,
+                      backgroundColor: product.accentColor + "10",
+                      border: `1px solid ${product.accentColor}20`,
+                    }}
+                  >
+                    {cap}
+                  </span>
+                ))}
+              </div>
+
+              {/* CTA */}
+              <button
+                className="mt-5 flex items-center gap-2 text-[11px] tracking-[0.15em] uppercase"
+                style={{ color: product.accentColor }}
+              >
+                <span>Explore Product</span>
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Connection line decoration */}
+        <div
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-px h-8 -mb-8"
+          style={{
+            background: `linear-gradient(to bottom, ${product.accentColor}40, transparent)`,
+            opacity: index < products.length - 1 ? 1 : 0,
+          }}
+        />
+      </div>
+    </motion.div>
+  )
+}
+
 export function WorkSection() {
   const containerRef = useRef<HTMLDivElement>(null)
   const constellationRef = useRef<HTMLDivElement>(null)
@@ -528,6 +669,7 @@ export function WorkSection() {
   const [selectedProduct, setSelectedProduct] = useState<number | null>(null)
   const [hoveredProduct, setHoveredProduct] = useState<number | null>(null)
   const [isReady, setIsReady] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -545,9 +687,11 @@ export function WorkSection() {
   const constellationScale = useSpring(constellationScaleRaw, springConfig)
   const constellationOpacity = useSpring(constellationOpacityRaw, springConfig)
 
-  // Update container size
   useEffect(() => {
     const updateSize = () => {
+      // Check for mobile viewport
+      setIsMobile(window.innerWidth < 768)
+
       if (constellationRef.current) {
         setContainerSize({
           width: constellationRef.current.offsetWidth,
@@ -598,7 +742,7 @@ export function WorkSection() {
   )
 
   return (
-    <section id="work" ref={containerRef} className="relative pt-32 md:pt-48 pb-16 md:pb-24 overflow-hidden">
+    <section id="work" ref={containerRef} className="relative pt-24 md:pt-48 pb-16 md:pb-24 overflow-hidden">
       {/* CSS for animations */}
       <style jsx>{`
         @keyframes dash {
@@ -646,125 +790,145 @@ export function WorkSection() {
       `}</style>
 
       {/* Section header */}
-      <div className="px-6 md:px-12 max-w-[1800px] mx-auto mb-16">
+      <div className="px-5 md:px-12 max-w-[1800px] mx-auto mb-10 md:mb-16">
         <motion.div
-          className="flex flex-col md:flex-row md:items-end md:justify-between gap-8"
+          className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-8"
           style={{ y: titleY, opacity: titleOpacity }}
         >
           <div>
-            <span className="text-[11px] tracking-[0.4em] uppercase text-gold mb-4 block">Product Suite</span>
-            <h2 className="font-serif text-5xl md:text-7xl lg:text-8xl text-foreground">
+            <span className="text-[10px] md:text-[11px] tracking-[0.3em] md:tracking-[0.4em] uppercase text-gold mb-3 md:mb-4 block">
+              Product Suite
+            </span>
+            <h2 className="font-serif text-4xl md:text-7xl lg:text-8xl text-foreground">
               Our
               <br />
               Products
             </h2>
           </div>
-          <p className="max-w-md text-foreground/50 text-sm leading-relaxed md:text-right">
-            Explore our constellation of AI systems. Each node represents years of research distilled into elegant,
-            powerful solutions. Hover to discover, click to focus.
+          <p className="max-w-md text-foreground/50 text-xs md:text-sm leading-relaxed md:text-right">
+            {isMobile
+              ? "Tap to explore our AI systems. Each represents years of research distilled into elegant, powerful solutions."
+              : "Explore our constellation of AI systems. Each node represents years of research distilled into elegant, powerful solutions. Hover to discover, click to focus."}
           </p>
         </motion.div>
       </div>
 
-      {/* Constellation container */}
-      <motion.div
-        ref={constellationRef}
-        className="relative mx-auto max-w-[1600px] h-[700px] md:h-[800px]"
-        style={{
-          scale: constellationScale,
-          opacity: constellationOpacity,
-        }}
-        onMouseMove={handleMouseMove}
-      >
-        {/* Particle field */}
-        <ParticleField mouseX={mousePos.x} mouseY={mousePos.y} />
+      {isMobile ? (
+        // Mobile: Vertical scrollable cards
+        <div className="px-5 space-y-4">
+          {products.map((product, index) => (
+            <MobileProductCard
+              key={product.id}
+              product={product}
+              index={index}
+              isExpanded={selectedProduct === product.id}
+              onToggle={setSelectedProduct}
+            />
+          ))}
+        </div>
+      ) : (
+        // Desktop: Constellation view
+        <>
+          <motion.div
+            ref={constellationRef}
+            className="relative mx-auto max-w-[1600px] h-[700px] md:h-[800px]"
+            style={{
+              scale: constellationScale,
+              opacity: constellationOpacity,
+            }}
+            onMouseMove={handleMouseMove}
+          >
+            {/* Particle field */}
+            <ParticleField mouseX={mousePos.x} mouseY={mousePos.y} />
 
-        {/* Connection lines */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none">
-          <defs>
-            <filter id="glow">
-              <feGaussianBlur stdDeviation="1.5" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <g filter="url(#glow)">
-            {connections.map(([startIdx, endIdx]) => (
-              <ConnectionLine
-                key={`${startIdx}-${endIdx}`}
-                start={getNodeScreenPosition(startIdx)}
-                end={getNodeScreenPosition(endIdx)}
-                isActive={
-                  hoveredProduct === products[startIdx]?.id ||
-                  hoveredProduct === products[endIdx]?.id ||
-                  selectedProduct === products[startIdx]?.id ||
-                  selectedProduct === products[endIdx]?.id
-                }
-                isReady={isReady}
+            {/* Connection lines */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none">
+              <defs>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="1.5" result="coloredBlur" />
+                  <feMerge>
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <g filter="url(#glow)">
+                {connections.map(([startIdx, endIdx]) => (
+                  <ConnectionLine
+                    key={`${startIdx}-${endIdx}`}
+                    start={getNodeScreenPosition(startIdx)}
+                    end={getNodeScreenPosition(endIdx)}
+                    isActive={
+                      hoveredProduct === products[startIdx]?.id ||
+                      hoveredProduct === products[endIdx]?.id ||
+                      selectedProduct === products[startIdx]?.id ||
+                      selectedProduct === products[endIdx]?.id
+                    }
+                    isReady={isReady}
+                  />
+                ))}
+              </g>
+            </svg>
+
+            {/* Product nodes */}
+            {products.map((product, index) => (
+              <ProductNode
+                key={product.id}
+                product={product}
+                position={nodePositions[index]}
+                index={index}
+                isSelected={selectedProduct === product.id}
+                isHovered={hoveredProduct === product.id}
+                onSelect={setSelectedProduct}
+                onHover={setHoveredProduct}
+                mouseX={mousePos.x}
+                mouseY={mousePos.y}
+                containerWidth={containerSize.width}
+                containerHeight={containerSize.height}
               />
             ))}
-          </g>
-        </svg>
 
-        {/* Product nodes */}
-        {products.map((product, index) => (
-          <ProductNode
-            key={product.id}
-            product={product}
-            position={nodePositions[index]}
-            index={index}
-            isSelected={selectedProduct === product.id}
-            isHovered={hoveredProduct === product.id}
-            onSelect={setSelectedProduct}
-            onHover={setHoveredProduct}
-            mouseX={mousePos.x}
-            mouseY={mousePos.y}
-            containerWidth={containerSize.width}
-            containerHeight={containerSize.height}
-          />
-        ))}
+            {/* Central gravitational indicator */}
+            <div
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              style={{
+                opacity: isReady ? 0.25 : 0,
+                transition: "opacity 1s ease 0.5s",
+              }}
+            >
+              <div
+                className="w-64 h-64 rounded-full border border-gold/10"
+                style={{
+                  animation: "pulse 4s ease-in-out infinite",
+                }}
+              />
+              <div
+                className="absolute inset-8 rounded-full border border-gold/10"
+                style={{
+                  animation: "pulse 4s ease-in-out infinite 0.5s",
+                }}
+              />
+            </div>
+          </motion.div>
 
-        {/* Central gravitational indicator */}
-        <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-          style={{
-            opacity: isReady ? 0.25 : 0,
-            transition: "opacity 1s ease 0.5s",
-          }}
-        >
+          {/* Bottom hint - desktop only */}
           <div
-            className="w-64 h-64 rounded-full border border-gold/10"
+            className="text-center mt-12"
             style={{
-              animation: "pulse 4s ease-in-out infinite",
+              opacity: isReady ? 1 : 0,
+              transition: "opacity 0.6s ease 1s",
             }}
-          />
-          <div
-            className="absolute inset-8 rounded-full border border-gold/10"
-            style={{
-              animation: "pulse 4s ease-in-out infinite 0.5s",
-            }}
-          />
-        </div>
-      </motion.div>
-
-      {/* Bottom hint */}
-      <div
-        className="text-center mt-12"
-        style={{
-          opacity: isReady ? 1 : 0,
-          transition: "opacity 0.6s ease 1s",
-        }}
-      >
-        <span className="text-[10px] tracking-[0.3em] uppercase text-foreground/30">
-          Move cursor to navigate the constellation
-        </span>
-      </div>
+          >
+            <span className="text-[10px] tracking-[0.3em] uppercase text-foreground/30">
+              Move cursor to navigate the constellation
+            </span>
+          </div>
+        </>
+      )}
 
       {/* View all link */}
       <div
-        className="px-6 md:px-12 max-w-[1800px] mx-auto mt-16 flex justify-center"
+        className="px-5 md:px-12 max-w-[1800px] mx-auto mt-10 md:mt-16 flex justify-center"
         style={{
           opacity: isReady ? 1 : 0,
           transition: "opacity 0.6s ease 1.2s",
@@ -772,13 +936,13 @@ export function WorkSection() {
       >
         <a
           href="#"
-          className="group flex items-center gap-6 px-12 py-6 border border-foreground/10 hover:border-gold/50 transition-colors duration-500"
+          className="group flex items-center gap-4 md:gap-6 px-8 md:px-12 py-4 md:py-6 border border-foreground/10 hover:border-gold/50 active:scale-[0.98] transition-all duration-500"
           data-magnetic
         >
-          <span className="text-sm tracking-[0.2em] uppercase text-foreground/60 group-hover:text-foreground transition-colors">
+          <span className="text-xs md:text-sm tracking-[0.15em] md:tracking-[0.2em] uppercase text-foreground/60 group-hover:text-foreground transition-colors">
             Explore All Products
           </span>
-          <span className="w-12 h-px bg-foreground/20 group-hover:bg-gold group-hover:w-20 transition-all duration-500" />
+          <span className="w-8 md:w-12 h-px bg-foreground/20 group-hover:bg-gold group-hover:w-16 md:group-hover:w-20 transition-all duration-500" />
         </a>
       </div>
     </section>

@@ -669,7 +669,7 @@ export function WorkSection() {
   const [selectedProduct, setSelectedProduct] = useState<number | null>(null)
   const [hoveredProduct, setHoveredProduct] = useState<number | null>(null)
   const [isReady, setIsReady] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
+  const [isMobile, setIsMobile] = useState<boolean | null>(null)
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -806,15 +806,18 @@ export function WorkSection() {
             </h2>
           </div>
           <p className="max-w-md text-foreground/50 text-xs md:text-sm leading-relaxed md:text-right">
-            {isMobile
-              ? "Tap to explore our AI systems. Each represents years of research distilled into elegant, powerful solutions."
-              : "Explore our constellation of AI systems. Each node represents years of research distilled into elegant, powerful solutions. Hover to discover, click to focus."}
+            <span className="hidden md:inline">
+              Explore our constellation of AI systems. Each node represents years of research distilled into elegant, powerful solutions. Hover to discover, click to focus.
+            </span>
+            <span className="md:hidden">
+              Tap to explore our AI systems. Each represents years of research distilled into elegant, powerful solutions.
+            </span>
           </p>
         </motion.div>
       </div>
 
-      {isMobile ? (
-        // Mobile: Vertical scrollable cards
+      {/* Mobile: Vertical scrollable cards */}
+      <div className={isMobile === null ? "md:hidden" : isMobile ? "" : "hidden"}>
         <div className="px-5 space-y-4">
           {products.map((product, index) => (
             <MobileProductCard
@@ -826,9 +829,10 @@ export function WorkSection() {
             />
           ))}
         </div>
-      ) : (
-        // Desktop: Constellation view
-        <>
+      </div>
+
+      {/* Desktop: Constellation view */}
+      <div className={isMobile === null ? "hidden md:block" : isMobile ? "hidden" : ""}>
           <motion.div
             ref={constellationRef}
             className="relative mx-auto max-w-[1600px] h-[700px] md:h-[800px]"
@@ -924,7 +928,7 @@ export function WorkSection() {
             </span>
           </div>
         </>
-      )}
+      </div>
 
       {/* View all link */}
       <div

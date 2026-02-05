@@ -63,8 +63,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="dark" style={{ scrollSnapType: "none" }}>
-      <body className="font-sans antialiased bg-background text-foreground">
+    <html lang="en" className="dark" style={{ scrollSnapType: "none" }} suppressHydrationWarning>
+      <body className="font-sans antialiased bg-background text-foreground" suppressHydrationWarning>
         {/* Noise texture overlay for premium tactile feel */}
         <div className="noise" aria-hidden="true" />
         {children}
